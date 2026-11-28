@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRIAL OF TEN — Traps Pack Edition</title>
+  <link rel="stylesheet" href="./style.css" />
+  <!-- Phaser 3 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Tombol Melayang di Pojok Kanan Bawah: Ganti Skin & Menu Setting -->
+  <div class="floating-dock">
+    <button id="skin-toggle-btn" type="button" title="Ganti Warna, Baju, & Topi Karakter">
+      👕 SKIN CHAR
+    </button>
+    <button id="settings-toggle-btn" type="button" title="Buka Menu Setting (ESC)">
+      ⚙️ SETTING
+    </button>
+  </div>
+
+  <!-- Modal Menu Kustomisasi Skin Karakter (Warna, Baju, Topi, Ekspresi) -->
+  <div id="skin-modal" class="modal-backdrop hidden">
+    <div class="modal-card skin-card">
+      <div class="modal-header skin-header">
+        <h2>👕 LEMARI SKIN & BAJU KARAKTER</h2>
+        <button id="skin-close-x" type="button" class="close-x" title="Tutup">✖</button>
+      </div>
+
+      <div class="modal-body skin-body">
+        <!-- Panel Kiri: Live Preview Karakter -->
+        <div class="skin-preview-panel">
+          <div class="preview-stage">
+            <canvas id="skin-preview-canvas" width="128" height="128"></canvas>
+          </div>
+          <div id="skin-summary-label" class="skin-summary">Slime Petualang</div>
+          <button id="skin-random-btn" type="button" class="action-btn btn-yellow" style="width: 100%;">
+            🎲 ACAK GAYA LUCU!
+          </button>
+        </div>
+
+        <!-- Panel Kanan: Pilihan Warna, Baju, Topi, & Mata -->
+        <div class="skin-options-panel">
+          <div class="skin-group">
+            <h3>🎨 1. Pilih Warna Tubuh</h3>
+            <div id="skin-color-options" class="swatch-grid"></div>
+          </div>
+
+          <div class="skin-group">
+            <h3>👚 2. Pilih Baju / Kostum</h3>
+            <div id="skin-outfit-options" class="chip-grid"></div>
+          </div>
+
+          <div class="skin-group">
+            <h3>🎩 3. Pilih Topi & Aksesoris Kepala</h3>
+            <div id="skin-hat-options" class="chip-grid"></div>
+          </div>
+
+          <div class="skin-group">
+            <h3>👀 4. Pilih Gaya Mata / Wajah</h3>
+            <div id="skin-eye-options" class="chip-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="skin-save-btn" type="button" class="action-btn btn-green">
+          ✨ PAKAI SKIN INI!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Menu Setting, Audio, Cara Main, & Keluar Level -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>⚙️ MENU SETTING & PANDUAN</h2>
+        <button id="settings-close-x" type="button" class="close-x" title="Tutup">✖</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Bagian 1: Pengaturan Suara & Layar -->
+        <section class="settings-section">
+          <h3>🎵 Pengaturan Suara & Layar</h3>
+          <div class="audio-QuickRow">
+            <button id="mute-toggle-btn" type="button" class="action-btn btn-yellow">
+              🔊 SUARA: AKTIF
+            </button>
+            <button id="fullscreen-btn" type="button" class="action-btn btn-green">
+              ⛶ FULLSCREEN
+            </button>
+          </div>
+
+          <div class="slider-row">
+            <label for="bgm-slider">🎶 Volume Lagu (BGM): <span id="bgm-val">60%</span></label>
+            <input id="bgm-slider" type="range" min="0" max="100" value="60" />
+          </div>
+
+          <div class="slider-row">
+            <label for="sfx-slider">💥 Volume Efek (SFX): <span id="sfx-val">80%</span></label>
+            <input id="sfx-slider" type="range" min="0" max="100" value="80" />
+          </div>
+        </section>
+
+        <!-- Bagian 2: Mekanisme & Cara Main -->
+        <section class="settings-section guide-section">
+          <h3>📖 Cara Main, Tipe Level & Mekanisme Hewan</h3>
+          <div class="guide-grid">
+            <div class="guide-box">
+              <h4>🎮 Kontrol & Serangan</h4>
+              <ul>
+                <li><b>Gerak Kiri/Kanan:</b> <code>A / D</code> atau <code>Panah Kiri / Kanan</code></li>
+                <li><b>Lompat / Injak Hewan:</b> <code>W</code>, <code>Spasi</code>, atau <code>Panah Atas</code></li>
+                <li><b>Dash Cepat:</b> <code>Shift</code> atau <code>K</code></li>
+                <li><b>Tembak Peluru Bintang / Recoil:</b> <code>Klik Kiri Mouse</code> atau <code>J / X</code></li>
+                <li><b>Geser Jembatan (Lv 6–7):</b> <code>Drag Mouse</code> atau tekan <code>E / Z</code></li>
+                <li><b>Restart Instan:</b> <code>R</code> &nbsp;|&nbsp; <b>Menu Setting:</b> <code>ESC</code></li>
+              </ul>
+            </div>
+
+            <div class="guide-box">
+              <h4>🐾 Hewan Lucu & Tipe Misi Level</h4>
+              <ul>
+                <li><b>Kucing Jamur & Lebah Mondar-Mandir:</b> Suka ngerusuh/mendorongmu! Injak kepalanya untuk memantul tinggi (BOING!) atau tembak dengan <code>Klik / J / X</code>.</li>
+                <li><b>Misi Pemburu Bintang (Lv 2, 5):</b> Kumpulkan semua <b>★ Bintang Emas</b> agar Portal Finish terbuka!</li>
+                <li><b>Misi Kawal VIP (Lv 6–7):</b> Geser jembatan kuning & tembak hewan yang mengganggu 🐣 VIP.</li>
+                <li><b>Misi Lawan Hewan & RAJA BOSS (Lv 9–10):</b> Hewan Api & <b>👑 Raja Nyan-Chonk</b> bisa menembak bola api! Lawan dan kalahkan mereka semua untuk menang!</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bagian 3: Tombol Aksi Navigasi Game -->
+      <div class="modal-footer">
+        <button id="resume-game-btn" type="button" class="action-btn btn-green">
+          ▶ LANJUTKAN MAIN
+        </button>
+        <button id="restart-level-btn" type="button" class="action-btn btn-orange">
+          🔄 ULANGI LEVEL
+        </button>
+        <button id="exit-level-btn" type="button" class="action-btn btn-red">
+          🚪 KELUAR KE MENU LEVEL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js?v=6"></script>
+</body>
+</html>
